@@ -1,0 +1,55 @@
+#!/usr/bin/env ruby
+# Verifies a FlexYield #9 mandate export (or a bare mandate JWS) or an Agent Passport Envelope, offline where possible:
+# one line per check (PASS · FAIL · SKIP · ADVISORY), then the verdict; exit 0 = no check failed. No Rails, no gems.
+#   bin/verify-envelope export.json --keys flexyield-keys.json [--binding binding.jws --status-list list.jws
+#                       --registration snapshot.json | --rpc https://…] [--audience ID] [--request-key DID] [--now RFC3339]
+#                       [--record-keys directory.json --commitments commitments.json]
+#   --fetch  fetch what is not supplied: the issuer's key set (verify.keys / did:web), the binding's status list and, for a
+#            did:web:flextrust.io record, FlexTrust's key directory and commitments
+require "optparse"
+require "time"
+require_relative "../lib/flexyield_verifier/flexyield_verifier"
+
+options = { now: Time.now }
+parser = OptionParser.new do |o|
+  o.banner = "usage: verify-envelope FILE [options]   (FILE = export JSON, mandate JWS or envelope JSON; - = stdin)"
+  o.on("--keys FILE_OR_URL", "the mandate issuer's JWK Set (file, or an https URL)") { |v| options[:keys] = v }
+  o.on("--binding FILE", "the holder's binding (compact JWS) beside an export") { |v| options[:binding] = v }
+  o.on("--status-list FILE", "the binding's status list (compact JWS)") { |v| options[:status_list] = v }
+  o.on("--registration FILE", "an ERC-8004 registration snapshot (JSON, or a JWS with --snapshot-key)") { |v| options[:registration] = v }
+  o.on("--snapshot-key DID_OR_FILE", "the key that signed the snapshot (did:key, or a JWK file)") { |v| options[:snapshot_key] = v }
+  o.on("--rpc URL", "any JSON-RPC endpoint for the ERC-8004 owner read (ownerOf)") { |v| options[:rpc] = v }
+  o.on("--record-keys FILE", "the record issuer's key directory (key_id → address + validity, or /.well-known/flextrust)") { |v| options[:record_keys] = v }
+  o.on("--commitments FILE", "the record issuer's daily commitments (day → merkle_root + leaf_count, or /commitments.json)") { |v| options[:commitments] = v }
+  o.on("--audience ID", "this door's id / policy_url (door-bound bindings, envelope aud)") { |v| options[:audience] = v }
+  o.on("--request-key ID", "the key that signed the request (agent equality)") { |v| options[:request_key] = v }
+  o.on("--issuer DID", "the expected mandate issuer (default #{FlexYieldVerifier::Mandate::ISSUER})") { |v| options[:issuer] = v }
+  o.on("--now RFC3339", "the verifier's clock") { |v| options[:now] = Time.iso8601(v) }
+  o.on("--fetch", "fetch missing key set, status list and record sources over https") { options[:fetch] = true }
+  o.on("--json", "print the report as JSON") { options[:json] = true }
+  o.on("--version") { puts FlexYieldVerifier::VERSION; exit }
+end
+
+begin
+  parser.parse!
+  path = ARGV.shift or abort(parser.banner)
+  read = ->(p) { p == "-" ? $stdin.read : File.read(p) }
+  keys = options[:keys] && (options[:keys].start_with?("https://") ? FlexYieldVerifier::Http.get(options[:keys]) : read.(options[:keys]))
+  snapshot_key = options[:snapshot_key]
+  snapshot_key = JSON.parse(File.read(snapshot_key)) if snapshot_key && !snapshot_key.start_with?("did:")
+  registration = if options[:rpc] || options[:registration]
+    FlexYieldVerifier::Registration.new(snapshot: options[:registration] && read.(options[:registration]), snapshot_key:, rpc: options[:rpc])
+  end
+  verifier = FlexYieldVerifier::Verifier.new(
+    keys:, binding: options[:binding] && read.(options[:binding]).strip, status_list: options[:status_list] && read.(options[:status_list]),
+    registration:, record_keys: options[:record_keys] && read.(options[:record_keys]), commitments: options[:commitments] && read.(options[:commitments]),
+    audience: options[:audience], request_key: options[:request_key], issuer: options.fetch(:issuer, FlexYieldVerifier::Mandate::ISSUER),
+    now: options[:now], fetch: options[:fetch]
+  )
+  report = verifier.verify(read.(path))
+  puts options[:json] ? JSON.pretty_generate(report.to_h) : report.to_s
+  exit(report.ok? ? 0 : 1)
+rescue OptionParser::ParseError, ArgumentError, Errno::ENOENT, JSON::ParserError, FlexYieldVerifier::Http::Error => e
+  warn "verify-envelope: #{e.message}"
+  exit 2
+end

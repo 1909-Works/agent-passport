@@ -54,6 +54,15 @@ review rounds between the three; the published version here is the agreed one.
 
 Contact: GitHub [`CSdev1909`](https://github.com/CSdev1909) · hello@flexyield.io
 
+## Verifier
+
+[`verifier/`](verifier/) holds an offline verifier for the envelope and its blocks: plain Ruby, standard library and OpenSSL only,
+one executable and one library folder. It is **FlexYield's** code, delivered to this repository and licensed under Apache-2.0
+(`verifier/LICENSE`, `verifier/NOTICE`); updates arrive as new deliveries from FlexYield, not as edits here. Run over
+`vectors/envelope-example-v1.0.json` with the vector's own keys, status list, registration snapshot, key directory and commitments
+at the vector's `now`, it prints one line per check and ends with `VERDICT ok` (checked 2026-11-16). Usage:
+[`verifier/README.md`](verifier/README.md).
+
 ## Licence
 
 The specifications, contexts and vectors in this repository are published under
@@ -62,4 +71,5 @@ The indicative mandate block in `vectors/fixture-flexyield-mandate-indicative-v0
 **FlexYield's**, published here with FlexYield's permission under the same licence — attribution: FlexYield.
 The indicative record block in `vectors/fixture-flextrust-passport-indicative-v0.1.json` (and the block the record vectors carry) is
 **FlexTrust's**, published here with FlexTrust's permission under the same licence — attribution: FlexTrust.
+The verifier in `verifier/` is **FlexYield's** and is licensed under the Apache License 2.0, not CC BY 4.0 — see `verifier/LICENSE`.
 The identity vectors and their test issuer are the holder's own (attribution: FlexHold).
