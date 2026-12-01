@@ -18,8 +18,8 @@ are indexed by role, never by issuer, so any issuer that follows the block schem
 
 | Identifier | Resolves to | Status |
 |---|---|---|
-| `https://w3id.org/agent-passport/envelope/v1` | [`contexts/envelope-v1.jsonld`](contexts/envelope-v1.jsonld) — the envelope's JSON-LD context | registered at w3id.org (pull request pending) |
-| `https://w3id.org/agent-passport/binding/v1` | [`contexts/binding-v1.jsonld`](contexts/binding-v1.jsonld) — the binding block's JSON-LD context | registered at w3id.org (pull request pending) |
+| `https://w3id.org/agent-passport/envelope/v1` | [`contexts/envelope-v1.jsonld`](contexts/envelope-v1.jsonld) — the envelope's JSON-LD context | registered at w3id.org (2026-10-29) |
+| `https://w3id.org/agent-passport/binding/v1` | [`contexts/binding-v1.jsonld`](contexts/binding-v1.jsonld) — the binding block's JSON-LD context | registered at w3id.org (2026-10-29) |
 
 The identifiers are W3C-community permanent identifiers (w3id.org). They redirect to the files in this repository; if the
 host moves, the identifiers stay.
