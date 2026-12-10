@@ -31,6 +31,11 @@ host moves, the identifiers stay.
 | [`spec/envelope-v1.0.md`](spec/envelope-v1.0.md) — the Agent Passport Envelope | v1.0 | **final** since 2026-11-09: content agreed by its three authoring projects on 2026-10-28 and published as release candidate the same day; two independent door implementations have since read `vectors/envelope-example-v1.0.json` (a reputation door on 2026-10-29, an authority verifier on 2026-11-07) with no change to the text or the example |
 | [`spec/binding-v1.1.md`](spec/binding-v1.1.md) — the binding block | v1.1 | stable; v1.1 is additive over v1 (role type `AgentBinding`, rule 5 issuer clause) |
 
+**Read the dates.** The envelope's content was agreed by its three authoring projects on 2026-10-28, and no clause has
+changed since: the label "final" of 2026-11-09 touched the title, the status paragraph and the review log only. Where the
+text describes a named issuer (what its block carries, how a record is fetched and paid for, where a door publishes its
+policy), it describes that issuer as agreed on that day. What an issuer serves today is what that issuer publishes itself.
+
 The envelope composes existing standards: W3C Verifiable Credentials 2.0 (presentation, `EnvelopedVerifiableCredential`),
 compact JWS (`vc+jwt`) for JWS-secured blocks, DIDs for keys, Bitstring Status List for revocation, and RFC 9421 HTTP
 message signatures when the envelope travels on a request. The mandate and record block schemas belong to their issuers;
